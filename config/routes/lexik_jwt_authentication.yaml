@@ -1,0 +1,5 @@
+# lexik_jwt_authentication:
+#     resource: "@LexikJWTAuthenticationBundle/Resources/config/routing.yaml"
+api_login:
+  path: /api/login
+  methods: [POST]
