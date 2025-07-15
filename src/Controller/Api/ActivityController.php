@@ -59,25 +59,40 @@ final class ActivityController extends AbstractController
         return $this->json(['message' => 'Activité créée avec succès.'], 201);
     }
     // get pour lister les activités
-    #[Route('/api/activities', name: 'list_activities', methods: ['GET'])]
-    public function listActivities(ActivityRepository $repo): JsonResponse
-    {
-        $activities = $repo->findAll();
-        $data = [];
+    #[Route('/api/activities', name: 'get_activities', methods: ['GET'])]
+    public function getActivities(
+        Request $request,
+        ActivityRepository $activityRepo,
+        CategoryRepository $categoryRepo
+    ): JsonResponse {
+        $categoryName = $request->query->get('category');
 
-        foreach ($activities as $activity) {
-            $data[] = [
+        if ($categoryName) {
+            $category = $categoryRepo->findOneBy(['name' => $categoryName]);
+            if (!$category) {
+                return $this->json(['error' => 'Catégorie introuvable.'], 404);
+            }
+
+            $activities = $activityRepo->findBy(['category' => $category]);
+        } else {
+            $activities = $activityRepo->findAll();
+        }
+
+        $data = array_map(function ($activity) {
+            return [
                 'id' => $activity->getId(),
                 'title' => $activity->getTitle(),
                 'description' => $activity->getDescription(),
                 'image' => '/uploads/activities/images/' . $activity->getImage(),
                 'video' => '/uploads/activities/videos/' . $activity->getVideo(),
                 'category' => $activity->getCategory()?->getName(),
+                'createdAt' => $activity->getCreatedAt()->format('Y-m-d H:i'),
             ];
-        }
+        }, $activities);
 
         return $this->json($data);
     }
+
     //put pour mettre à jour une activité
     #[Route('/api/activities/{id}', name: 'update_activity', methods: ['PUT'])]
     #[IsGranted('ROLE_ADMIN')]
