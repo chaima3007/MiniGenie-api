@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\ActivityRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -31,6 +33,17 @@ class Activity
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
+
+    /**
+     * @var Collection<int, SavedActivity>
+     */
+    #[ORM\OneToMany(targetEntity: SavedActivity::class, mappedBy: 'activity')]
+    private Collection $savedByChildren;
+
+    public function __construct()
+    {
+        $this->savedByChildren = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -105,6 +118,36 @@ class Activity
     public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SavedActivity>
+     */
+    public function getSavedByChildren(): Collection
+    {
+        return $this->savedByChildren;
+    }
+
+    public function addSavedByChild(SavedActivity $savedByChild): static
+    {
+        if (!$this->savedByChildren->contains($savedByChild)) {
+            $this->savedByChildren->add($savedByChild);
+            $savedByChild->setActivity($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSavedByChild(SavedActivity $savedByChild): static
+    {
+        if ($this->savedByChildren->removeElement($savedByChild)) {
+            // set the owning side to null (unless already changed)
+            if ($savedByChild->getActivity() === $this) {
+                $savedByChild->setActivity(null);
+            }
+        }
 
         return $this;
     }
