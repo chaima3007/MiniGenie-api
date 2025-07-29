@@ -65,10 +65,10 @@ final class ActivityController extends AbstractController
         ActivityRepository $activityRepo,
         CategoryRepository $categoryRepo
     ): JsonResponse {
-        $categoryName = $request->query->get('category');
+        $categoryId = $request->query->get('category');
 
-        if ($categoryName) {
-            $category = $categoryRepo->findOneBy(['name' => $categoryName]);
+        if ($categoryId) {
+            $category = $categoryRepo->find($categoryId);
             if (!$category) {
                 return $this->json(['error' => 'Catégorie introuvable.'], 404);
             }
@@ -92,6 +92,7 @@ final class ActivityController extends AbstractController
 
         return $this->json($data);
     }
+
 
     //put pour mettre à jour une activité
     #[Route('/api/activities/{id}', name: 'update_activity', methods: ['PUT'])]

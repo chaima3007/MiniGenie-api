@@ -49,7 +49,7 @@ class CategoryController extends AbstractController
 
         $category = new Category();
         $category->setName($name);
-        $category->setImage('/uploads/categories/'.$filename); // Stocker le chemin relatif
+        $category->setImage($filename); // Stocker le chemin relatif
 
         $em->persist($category);
         $em->flush();

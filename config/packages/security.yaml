@@ -35,3 +35,5 @@ security:
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api/activities, roles: IS_AUTHENTICATED_FULLY }
         - { path: '^/api/', roles: IS_AUTHENTICATED_ANONYMOUSLY, methods: [OPTIONS] }
+        - { path: ^/api/categories/\d+$, methods: [GET], roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/categories$, methods: [GET], roles: IS_AUTHENTICATED_FULLY }

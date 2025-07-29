@@ -64,6 +64,25 @@ final class SavedActivityController extends AbstractController
         return $this->json($data);
     }
 
+    // vérifier si une activité est sauvegardée pour un enfant
+    #[Route('/api/children/{childId}/save/{activityId}', name: 'check_saved_activity', methods: ['GET'])]
+    public function isSaved(int $childId, int $activityId, ChildRepository $childRepo, ActivityRepository $activityRepo): JsonResponse
+    {
+        $child = $childRepo->find($childId);
+        $activity = $activityRepo->find($activityId);
+
+        if (!$child || !$activity) {
+            return $this->json(['saved' => false], 404);
+        }
+
+        $saved = $child->getSavedActivities()->filter(
+            fn($s) => $s->getActivity()->getId() === $activityId
+        );
+
+        return $this->json(['saved' => !$saved->isEmpty()]);
+    }
+
+
     // supprimer une activité sauvegardée
     #[Route('/api/children/{childId}/saved/{activityId}', name: 'delete_saved_activity', methods: ['DELETE'])]
     public function deleteSavedActivity(
