@@ -31,9 +31,16 @@ class Child
     #[ORM\OneToMany(targetEntity: SavedActivity::class, mappedBy: 'child')]
     private Collection $savedActivities;
 
+    /**
+     * @var Collection<int, Work>
+     */
+    #[ORM\OneToMany(targetEntity: Work::class, mappedBy: 'child')]
+    private Collection $works;
+
     public function __construct()
     {
         $this->savedActivities = new ArrayCollection();
+        $this->works = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -101,6 +108,36 @@ class Child
             // set the owning side to null (unless already changed)
             if ($savedActivity->getChild() === $this) {
                 $savedActivity->setChild(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Work>
+     */
+    public function getWorks(): Collection
+    {
+        return $this->works;
+    }
+
+    public function addWork(Work $work): static
+    {
+        if (!$this->works->contains($work)) {
+            $this->works->add($work);
+            $work->setChild($this);
+        }
+
+        return $this;
+    }
+
+    public function removeWork(Work $work): static
+    {
+        if ($this->works->removeElement($work)) {
+            // set the owning side to null (unless already changed)
+            if ($work->getChild() === $this) {
+                $work->setChild(null);
             }
         }
 

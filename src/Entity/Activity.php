@@ -31,6 +31,9 @@ class Activity
     #[ORM\ManyToOne(inversedBy: 'activities')]
     private ?category $category = null;
 
+    #[ORM\OneToMany(targetEntity: Work::class, mappedBy: 'activity',orphanRemoval: true)]            
+    private Collection $works;
+
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
@@ -43,6 +46,12 @@ class Activity
     public function __construct()
     {
         $this->savedByChildren = new ArrayCollection();
+        $this->works = new ArrayCollection();
+    }
+
+    public function getWorks(): Collection
+    {
+        return $this->works;
     }
 
     public function getId(): ?int
