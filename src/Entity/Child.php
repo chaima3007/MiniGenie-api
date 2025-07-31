@@ -37,6 +37,14 @@ class Child
     #[ORM\OneToMany(targetEntity: Work::class, mappedBy: 'child')]
     private Collection $works;
 
+    // src/Entity/Child.php
+    #[ORM\Column(type: 'integer')]
+    private int $points = 0;
+
+    #[ORM\Column(type: 'string', length: 50, nullable: true)]
+    private ?string $avatar = null;
+
+
     public function __construct()
     {
         $this->savedActivities = new ArrayCollection();
@@ -141,6 +149,34 @@ class Child
             }
         }
 
+        return $this;
+    }
+
+        public function getPoints(): int
+    {
+        return $this->points;
+    }
+
+    public function addPoints(int $points): static
+    {
+        $this->points += $points;
+        return $this;
+    }
+
+    public function setPoints(int $points): static
+    {
+        $this->points = $points;
+        return $this;
+    }
+
+    public function getAvatar(): ?string
+    {
+        return $this->avatar;
+    }
+
+    public function setAvatar(?string $avatar): static
+    {
+        $this->avatar = $avatar;
         return $this;
     }
 }

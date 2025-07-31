@@ -14,7 +14,7 @@ final class ChildController extends AbstractController
     #[Route('/api/children', name: 'create_child', methods: ['POST'])]
     public function createChild(Request $request, EntityManagerInterface $em): JsonResponse
     {
-        $user = $this->getUser(); // Le parent connecté
+        $user = $this->getUser();
 
         $data = json_decode($request->getContent(), true);
 
@@ -32,13 +32,18 @@ final class ChildController extends AbstractController
         $child->setPseudo($data['pseudo']);
         $child->setBirthdate($birthdate);
         $child->setParent($user);
+        
+        // Ajout de l'avatar (aléatoire ou spécifié)
+        $avatar = $data['avatar'] ?? 'avatar' . rand(1, 12) . '.png';
+        $child->setAvatar($avatar);
 
         $em->persist($child);
         $em->flush();
 
         return $this->json([
             'message' => 'Enfant créé avec succès',
-            'id' => $child->getId()
+            'id' => $child->getId(),
+            'avatar' => $child->getAvatar()
         ], 201);
     }
 
@@ -52,29 +57,63 @@ final class ChildController extends AbstractController
             $data[] = [
                 'id' => $child->getId(),
                 'pseudo' => $child->getPseudo(),
-                'Birthdate' => $child->getBirthdate()
+                'birthdate' => $child->getBirthdate(),
+                'avatar' => $child->getAvatar(),
+                'points' => $child->getPoints() ?? 0
             ];
         }
 
         return $this->json($data);
     }
+
+            // src/Controller/Api/ChildController.php
+    #[Route('/api/children/leaderboard', name: 'children_leaderboard', methods: ['GET'])]
+    public function getChildrenLeaderboard(EntityManagerInterface $em): JsonResponse
+    {
+        $children = $em->getRepository(Child::class)
+            ->createQueryBuilder('c')
+            ->orderBy('c.points', 'DESC')
+            ->setMaxResults(10) // Top 10
+            ->getQuery()
+            ->getResult();
+
+        $data = array_map(function (Child $child) {
+            return [
+                'id' => $child->getId(),
+                'pseudo' => $child->getPseudo(),
+                'points' => $child->getPoints(),
+               // Optionnel
+            ];
+        }, $children);
+
+        return $this->json($data);
+    }
+
     #[Route('/api/children/{id}', name: 'get_child', methods: ['GET'])]
     public function getChild(int $id, EntityManagerInterface $em): JsonResponse
     {
         $user = $this->getUser();
-        // tourer l'enfant dans la liste des enfants du parent
         $child = $em->getRepository(Child::class)->find($id);
 
-        if(!$child || $child->getParent()->getId() !== $user->getId())
-        {
+        if(!$child || $child->getParent()->getId() !== $user->getId()) {
             return $this->json(['error' => 'Enfant non trouvé'], 404);
         }
+        
         return $this->json([
             'id' => $child->getId(),
             'pseudo' => $child->getPseudo(),
-            'birthdate' => $child->getBirthdate()->format('Y-m-d')
+            'birthdate' => $child->getBirthdate()->format('Y-m-d'),
+            'avatar' => $child->getAvatar(),
+            'points' => $child->getPoints() ?? 0
         ]);
     }
+
+
+
+
+
+
+
     #[Route('/api/children/{id}', name: 'update_child', methods: ['PUT'])]
     public function updateChild(int $id, Request $request, EntityManagerInterface $em): JsonResponse
     {
@@ -154,6 +193,8 @@ final class ChildController extends AbstractController
 
         return $this->json($data);
     }
+
+
 
 
 

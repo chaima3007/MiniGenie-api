@@ -84,6 +84,8 @@ class WorkController extends AbstractController
         return $this->json($data);
     }
 
+
+    // src/Controller/Api/WorkController.php
     #[Route('/api/works/{id}/approve', name: 'approve_work', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
     public function approveWork(int $id, EntityManagerInterface $em): JsonResponse
@@ -99,9 +101,13 @@ class WorkController extends AbstractController
         }
 
         $work->setIsApproved(true);
+        $work->getChild()->addPoints(5); // Ajoute 5 points
         $em->flush();
 
-        return $this->json(['message' => 'Travail approuvé avec succès.']);
+        return $this->json([
+            'message' => 'Travail approuvé avec succès.',
+            'childPoints' => $work->getChild()->getPoints() // Retourne les nouveaux points
+        ]);
     }
 
     // src/Controller/Api/WorkController.php
