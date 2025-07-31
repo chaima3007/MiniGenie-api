@@ -120,7 +120,7 @@ class WorkController extends AbstractController
             return [
                 'id' => $work->getId(),
                 'comment' => $work->getComment(),
-                'image' => $work->getImage(),
+                'image' => '/uploads/works/' .$work->getImage(),
                 'child' => $work->getChild()->getPseudo(),
                 'createdAt' => $work->getCreatedAt()->format('Y-m-d H:i'),
             ];

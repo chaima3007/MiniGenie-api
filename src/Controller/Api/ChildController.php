@@ -121,5 +121,41 @@ final class ChildController extends AbstractController
         return $this->json(['message' => 'Enfant supprimé avec succès']);
     }
 
+    #[Route('/api/admin/children/{id}', name: 'admin_delete_child', methods: ['DELETE'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function deleteChildAsAdmin(int $id, EntityManagerInterface $em): JsonResponse
+    {
+        $child = $em->getRepository(Child::class)->find($id);
+        if (!$child) {
+            return $this->json(['error' => 'Enfant introuvable'], 404);
+        }
+
+        $em->remove($child);
+        $em->flush();
+
+        return $this->json(['message' => 'Enfant supprimé']);
+    }
+
+    #[Route('/api/admin/children', name: 'admin_get_children', methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function getAllChildren(EntityManagerInterface $em): JsonResponse
+    {
+        $children = $em->getRepository(Child::class)->findAll();
+
+        $data = array_map(function (Child $child) {
+            return [
+                'id' => $child->getId(),
+                'pseudo' => $child->getPseudo(),
+                'birthdate' => $child->getBirthdate()->format('Y-m-d'),
+                'parentId' => $child->getParent()->getId(),
+                'parentEmail' => $child->getParent()->getEmail()
+            ];
+        }, $children);
+
+        return $this->json($data);
+    }
+
+
+
 
 }

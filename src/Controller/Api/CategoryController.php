@@ -45,7 +45,7 @@ class CategoryController extends AbstractController
         // Nom de fichier unique
         $filename = uniqid().'.'.$imageFile->guessExtension();
         $imageFile->move('uploads/categories', $filename);
-        $category->setImage($filename); // juste le nom du fichier
+        
 
         $category = new Category();
         $category->setName($name);
@@ -73,7 +73,7 @@ class CategoryController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'update_category', methods: ['PUT'])]
+    #[Route('/{id}', name: 'update_category', methods: ['PUT', 'POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function update(int $id, Request $request, EntityManagerInterface $em): JsonResponse
     {

@@ -85,7 +85,11 @@ final class ActivityController extends AbstractController
                 'description' => $activity->getDescription(),
                 'image' => '/uploads/activities/images/' . $activity->getImage(),
                 'video' => '/uploads/activities/videos/' . $activity->getVideo(),
-                'category' => $activity->getCategory()?->getName(),
+                'category' => $activity->getCategory() ? [
+                    'id' => $activity->getCategory()->getId(),
+                    'name' => $activity->getCategory()->getName(),
+                ] : null,
+
                 'createdAt' => $activity->getCreatedAt()->format('Y-m-d H:i'),
             ];
         }, $activities);
@@ -95,7 +99,7 @@ final class ActivityController extends AbstractController
 
 
     //put pour mettre à jour une activité
-    #[Route('/api/activities/{id}', name: 'update_activity', methods: ['PUT'])]
+    #[Route('/api/activities/{id}', name: 'update_activity', methods: ['PUT', 'POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function updateActivity(
         int $id,
