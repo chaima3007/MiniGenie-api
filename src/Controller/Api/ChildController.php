@@ -81,6 +81,7 @@ final class ChildController extends AbstractController
             return [
                 'id' => $child->getId(),
                 'pseudo' => $child->getPseudo(),
+                'avatar' => $child->getAvatar(),
                 'points' => $child->getPoints(),
                // Optionnel
             ];
