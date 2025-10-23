@@ -25,6 +25,8 @@ class Child
     #[ORM\JoinColumn(nullable: false)]
     private ?User $parent = null;
 
+
+
     /**
      * @var Collection<int, SavedActivity>
      */
@@ -44,11 +46,32 @@ class Child
     #[ORM\Column(type: 'string', length: 50, nullable: true)]
     private ?string $avatar = null;
 
+    #[ORM\OneToMany(targetEntity: ScreenTime::class, mappedBy: 'child')]
+        private Collection $screenTimes;
+
+
 
     public function __construct()
     {
         $this->savedActivities = new ArrayCollection();
         $this->works = new ArrayCollection();
+        $this->screenTimes = new ArrayCollection();
+    }
+
+    public function getScreenTimes(): Collection
+    {
+        return $this->screenTimes;
+    }
+
+
+    public function addScreenTime(ScreenTime $screenTime): static
+    {
+        if (!$this->screenTimes->contains($screenTime)) {
+            $this->screenTimes->add($screenTime);
+            $screenTime->setChild($this);
+        }
+
+        return $this;
     }
 
     public function getId(): ?int
