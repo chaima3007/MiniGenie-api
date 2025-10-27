@@ -2,43 +2,35 @@
 // src/EventListener/LoginFailureListener.php
 namespace App\EventListener;
 
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 use App\Security\LoginRateLimiter;
+use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 
 class LoginFailureListener
 {
-    private LoginRateLimiter $limiter;
+    private LoginRateLimiter $rateLimiter;
 
-    public function __construct(LoginRateLimiter $limiter)
+    public function __construct(LoginRateLimiter $rateLimiter)
     {
-        $this->limiter = $limiter;
+        $this->rateLimiter = $rateLimiter;
     }
 
-    public function onLoginFailure(LoginFailureEvent $event)
+    public function onLoginFailure(LoginFailureEvent $event): void
     {
         $request = $event->getRequest();
+        $credentials = $event->getPassport()->getBadges()[0] ?? null;
 
-        // consume for IP
-        $ipLimit = $this->limiter->consumeForIp($request);
-        // try to extract submitted username/email
-        $data = json_decode($request->getContent() ?? '', true);
-        $identifier = $data['email'] ?? $data['username'] ?? null;
+        // Limiter par IP
+        $ipLimit = $this->rateLimiter->consumeForIp($request);
 
-        $userLimit = null;
-        if ($identifier) {
-            $userLimit = $this->limiter->consumeForUser((string)$identifier);
+        // Limiter par utilisateur si l'email est disponible
+        if ($credentials && method_exists($credentials, 'getUserIdentifier')) {
+            $userIdentifier = $credentials->getUserIdentifier();
+            $userLimit = $this->rateLimiter->consumeForUser($userIdentifier);
         }
 
-        // decide response if limit exceeded
-        if (!$ipLimit->isAccepted() || ($userLimit && !$userLimit->isAccepted())) {
-            // optionally log here
-            $response = new JsonResponse([
-                'error' => 'Trop de tentatives. Réessayez plus tard.'
-            ], Response::HTTP_TOO_MANY_REQUESTS);
-            $event->setResponse($response);
+        // Vous pouvez logger ou traiter les limites si nécessaire
+        if ($ipLimit->isAccepted() === false || (isset($userLimit) && $userLimit->isAccepted() === false)) {
+            // L'utilisateur est limité, l'authentification échouera automatiquement
         }
-        // otherwise leave: authentication failure handler (JWT) will produce 401
     }
 }

@@ -27,8 +27,8 @@ services:
     # Service utilitaire de limitation de tentatives (LoginRateLimiter)
     App\Security\LoginRateLimiter:
         arguments:
-            $ipLimiterFactory: '@rate_limiter.login_ip_limiter'
-            $userLimiterFactory: '@rate_limiter.login_user_limiter'
+            $ipLimiterFactory: '@limiter.login_ip_limiter'
+            $userLimiterFactory: '@limiter.login_user_limiter'
 
     # Écouteur déclenché quand l'authentification échoue (pour incrémenter les tentatives)
     App\EventListener\LoginFailureListener:

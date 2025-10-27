@@ -2,25 +2,28 @@
 // src/EventListener/LoginSuccessListener.php
 namespace App\EventListener;
 
-use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use App\Security\LoginRateLimiter;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
 class LoginSuccessListener
 {
-    private LoginRateLimiter $limiter;
+    private LoginRateLimiter $rateLimiter;
 
-    public function __construct(LoginRateLimiter $limiter)
+    public function __construct(LoginRateLimiter $rateLimiter)
     {
-        $this->limiter = $limiter;
+        $this->rateLimiter = $rateLimiter;
     }
 
-    public function onLoginSuccess(LoginSuccessEvent $event)
+    public function onLoginSuccess(LoginSuccessEvent $event): void
     {
-        $request = $event->getRequest();
-        $data = json_decode($request->getContent() ?? '', true);
-        $identifier = $data['email'] ?? $data['username'] ?? null;
-        if ($identifier) {
-            $this->limiter->resetUser((string)$identifier);
+        $user = $event->getUser();
+        
+        // Réinitialiser le compteur pour cet utilisateur après une connexion réussie
+        if ($user) {
+            $this->rateLimiter->resetUser($user->getUserIdentifier());
         }
+        
+        // Note: Le compteur IP n'est pas réinitialisé intentionnellement
+        // pour protéger contre les attaques sur plusieurs comptes depuis la même IP
     }
 }
