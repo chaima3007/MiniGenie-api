@@ -15,6 +15,31 @@ services:
     # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
+    # ================================================================
+    # 🔒 SÉCURITÉ : Protection contre les attaques par force brute
+    # ================================================================
+
+    # Service utilitaire de limitation de tentatives (LoginRateLimiter)
+    App\Security\LoginRateLimiter:
+        arguments:
+            $ipLimiterFactory: '@rate_limiter.login_ip_limiter'
+            $userLimiterFactory: '@rate_limiter.login_user_limiter'
+
+    # Écouteur déclenché quand l'authentification échoue (pour incrémenter les tentatives)
+    App\EventListener\LoginFailureListener:
+        tags:
+            - { name: 'kernel.event_listener', event: 'Symfony\Component\Security\Http\Event\LoginFailureEvent', method: 'onLoginFailure' }
+
+    # Écouteur déclenché quand l'authentification réussit (pour réinitialiser les compteurs)
+    App\EventListener\LoginSuccessListener:
+        tags:
+            - { name: 'kernel.event_listener', event: 'Symfony\Component\Security\Http\Event\LoginSuccessEvent', method: 'onLoginSuccess' }
+
+    # ================================================================
+    # 👇 Tu peux ajouter ici d'autres services personnalisés si besoin
+    # ================================================================

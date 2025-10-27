@@ -1,0 +1,13 @@
+framework:
+    rate_limiter:
+        login_ip_limiter:
+            policy: 'sliding_window'
+            limit: 10
+            interval: '1 minute'      # ex : max 10 tentatives par IP / minute
+            storage_service: 'cache.app'
+
+        login_user_limiter:
+            policy: 'fixed_window'
+            limit: 5
+            interval: '15 minutes'    # ex : max 5 tentatives par email / 15 minutes
+            storage_service: 'cache.app'
