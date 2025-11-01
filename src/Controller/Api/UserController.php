@@ -8,7 +8,8 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface; // ✅ Correct
 use App\Entity\User;
-
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserController extends AbstractController
 {
@@ -63,6 +64,22 @@ class UserController extends AbstractController
 
         return $this->json(['message' => 'Utilisateur supprimé']);
     }
+
+    // src/Controller/Api/UserController.php
+    #[Route('/api/validate-password', name: 'validate_password', methods: ['POST'])]
+    public function validatePassword(Request $request, UserPasswordHasherInterface $hasher): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $user = $this->getUser();
+        
+        if (!$user) {
+            return $this->json(['valid' => false], 401);
+        }
+
+        $isValid = $hasher->isPasswordValid($user, $data['password'] ?? '');
+        return $this->json(['valid' => $isValid]);
+    }
+
 
 
 

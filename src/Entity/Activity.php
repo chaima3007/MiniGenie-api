@@ -6,6 +6,7 @@ use App\Repository\ActivityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
+use App\Entity\Category;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ActivityRepository::class)]
@@ -29,7 +30,7 @@ class Activity
     private ?string $video = null;
 
     #[ORM\ManyToOne(inversedBy: 'activities')]
-    private ?category $category = null;
+    private ?Category $category = null;
 
     #[ORM\OneToMany(targetEntity: Work::class, mappedBy: 'activity',orphanRemoval: true)]            
     private Collection $works;
@@ -107,12 +108,12 @@ class Activity
         return $this;
     }
 
-    public function getCategory(): ?category
+    public function getCategory(): ?Category
     {
         return $this->category;
     }
 
-    public function setCategory(?category $category): static
+    public function setCategory(?Category $category): static
     {
         $this->category = $category;
 
