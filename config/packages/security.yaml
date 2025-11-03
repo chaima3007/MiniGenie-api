@@ -17,12 +17,6 @@ security:
         login:
             pattern: ^/api/login
             stateless: true
-            json_login:
-                check_path: /api/login
-                username_path: email
-                password_path: password
-                success_handler: lexik_jwt_authentication.handler.authentication_success
-                failure_handler: lexik_jwt_authentication.handler.authentication_failure
 
         api:
             pattern: ^/api
@@ -37,3 +31,4 @@ security:
         - { path: '^/api/', roles: IS_AUTHENTICATED_ANONYMOUSLY, methods: [OPTIONS] }
         - { path: ^/api/categories/\d+$, methods: [GET], roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api/categories$, methods: [GET], roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/user/delete, roles: IS_AUTHENTICATED_FULLY }

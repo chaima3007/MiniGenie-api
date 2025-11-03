@@ -1,0 +1,6 @@
+framework:
+    rate_limiter:
+        login:
+            policy: 'fixed_window'
+            limit: 5       # 5 tentatives
+            interval: '1 minute' # par minute
